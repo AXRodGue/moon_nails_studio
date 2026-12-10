@@ -1,0 +1,87 @@
+﻿services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: moon_nails_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: moon_admin
+      POSTGRES_PASSWORD: moon_secret_password
+      POSTGRES_DB: moon_nails_studio
+    ports:
+      - '5433:5432'
+    volumes:
+      - moon_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U moon_admin -d moon_nails_studio']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: moon_nails_redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: moon_nails_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://moon_admin:moon_secret_2026@postgres:5432/moon_nails_studio?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: moon_nails_dev_secret_2026
+      PORT: 4000
+      FRONTEND_URL: http://localhost:3000
+    ports:
+      - '4000:4000'
+    command: >
+      sh -c "
+             node dist/main"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: moon_nails_web
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+      AUTH_SECRET: moon_nails_auth_secret_2026
+    ports:
+      - '3000:3000'
+
+volumes:
+  moon_pgdata:
+
+
+
+#  frontend:
+#    build:
+#      context: ./frontend
+#      dockerfile: Dockerfile
+#    container_name: moon_nails_web
+#    ports:
+#      - "3000:3000"
+#    environment:
+#      - NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+#      - AUTH_SECRET=moon_nails_super_secret_2026_bogota
+#      - AUTH_TRUST_HOST=true
+#      - AUTH_URL=http://localhost:3000
+#      - GOOGLE_CLIENT_ID=PEGA_AQUI_TU_CLIENT_ID_DE_GOOGLE
+#      - GOOGLE_CLIENT_SECRET=PEGA_AQUI_TU_CLIENT_SECRET_DE_GOOGLE
+#      - FACEBOOK_CLIENT_ID=PEGA_AQUI_TU_APP_ID_DE_FACEBOOK
+#      - FACEBOOK_CLIENT_SECRET=PEGA_AQUI_TU_APP_SECRET_DE_FACEBOOK
+#    depends_on:
+#      - backend

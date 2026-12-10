@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CLIENT
+  SPECIALIST
+  ADMIN
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model User {
+  id            String        @id @default(uuid())
+  fullName      String
+  email         String        @unique
+  phone         String?
+  birthDate     DateTime?
+  passwordHash  String?
+  avatarUrl     String?
+  commissionPct Float         @default(0)
+  breakHours    String[]      @default(["13:00"])
+  isActive      Boolean       @default(true)
+  isAvailable   Boolean       @default(true)
+  role          UserRole      @default(CLIENT)
+  loyaltyStamps Int           @default(0)
+  createdAt     DateTime      @default(now())
+
+  clientAppointments     Appointment[]  @relation("ClientAppointments")
+  specialistAppointments Appointment[]  @relation("SpecialistAppointments")
+  notifications          Notification[]
+
+  @@map("users")
+}
+
+model Branch {
+  id                   String        @id @default(uuid())
+  name                 String
+  address              String
+  openHour             String        @default("09:00")
+  closeHour            String        @default("19:00")
+  slotMinutes          Int           @default(60)
+  toleranceMinutes     Int           @default(15)
+  exitToleranceMinutes Int           @default(15)
+  rescheduleMinHours   Int           @default(1)
+  fullMoonDiscountPct  Float         @default(40)
+  twinMoonDiscountPct  Float         @default(10)
+  birthdayDiscountPct  Float         @default(20)
+  instagramUrl         String        @default("https://instagram.com")
+  facebookUrl          String        @default("https://facebook.com")
+  tiktokUrl            String        @default("https://tiktok.com")
+  whatsappUrl          String        @default("https://wa.me")
+  appointments         Appointment[]
+
+  @@map("branches")
+}
+
+model Service {
+  id           String        @id @default(uuid())
+  name         String        @unique
+  durationMin  Int
+  price        Float
+  isActive     Boolean       @default(true)
+  appointments Appointment[]
+
+  @@map("services")
+}
+
+model Appointment {
+  id              String            @id @default(uuid())
+  branchId        String
+  clientId        String
+  specialistId    String
+  serviceId       String
+  startTime       DateTime
+  endTime         DateTime
+  status          AppointmentStatus @default(CONFIRMED)
+  finalPrice      Float
+  discountApplied Float             @default(0)
+  promoName       String?
+  stamped         Boolean           @default(false)
+  rating          Int?
+  createdAt       DateTime          @default(now())
+
+  branch     Branch  @relation(fields: [branchId], references: [id])
+  client     User    @relation("ClientAppointments", fields: [clientId], references: [id])
+  specialist User    @relation("SpecialistAppointments", fields: [specialistId], references: [id])
+  service    Service @relation(fields: [serviceId], references: [id])
+
+  @@map("appointments")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorName  String
+  actorRole  String
+  action     String
+  targetName String
+  note       String
+  createdAt  DateTime @default(now())
+
+  @@map("audit_logs")
+}

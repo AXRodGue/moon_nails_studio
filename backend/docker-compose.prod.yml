@@ -1,0 +1,68 @@
+version: '3.9'
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: moon_caddy_proxy
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: moon_nails_db
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - moon_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: moon_nails_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - moon_redisdata:/data
+
+  backend:
+    build: ./backend
+    container_name: moon_nails_api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    command: sh -c "npx prisma migrate deploy && node dist/main"
+
+  frontend:
+    build: ./frontend
+    container_name: moon_nails_web
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      - backend
+
+volumes:
+  moon_pgdata:
+  moon_redisdata:
+  caddy_data:
+  caddy_config:

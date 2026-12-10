@@ -1,0 +1,11 @@
+{$DOMAIN} {
+    # Enrutar peticiones API al backend NestJS
+    handle /api/* {
+        reverse_proxy backend:4000
+    }
+
+    # Enrutar todo el tráfico web y PWA al frontend Next.js
+    handle {
+        reverse_proxy frontend:3000
+    }
+}

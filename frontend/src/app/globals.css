@@ -1,0 +1,15 @@
+﻿@import "tailwindcss";
+
+@theme {
+  --color-moon-bg: #5c7065;
+  --color-moon-card: #4d6056;
+  --color-moon-sage: #6a7f73;
+  --color-moon-gold: #d8b467;
+  --color-moon-goldLight: #f7e6b5;
+  --color-moon-cream: #fcf9f0;
+}
+
+body {
+  background-color: #5c7065;
+  color: #fcf9f0;
+}
