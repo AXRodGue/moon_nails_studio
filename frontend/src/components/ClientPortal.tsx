@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useState, useEffect } from "react";
 import { LunarLoyaltyCard } from "./LunarLoyaltyCard";
 import { BookingExperience } from "./BookingExperience";
@@ -144,13 +144,13 @@ h(
 h(
 "div",
 { className: "flex items-center gap-3" },
-h("img", { src: app.specialist?.avatarUrl || "/moon-logo-hero.png", alt: app.specialist?.fullName || "Especialista", className: "h-12 w-12 rounded-full border border-moon-goldLight object-cover" }),
+h("img", { src: app.specialist?.avatarUrl || "/moon-logo-hero.png", alt: app.specialist?.fullName || "Estilista", className: "h-12 w-12 rounded-full border border-moon-goldLight object-cover" }),
 h(
 "div",
 null,
 h("span", { className: "font-semibold text-moon-goldLight" }, new Date(app.startTime).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })),
 h("h4", { className: "font-serif text-lg text-moon-cream" }, app.service?.name || "Servicio Moon Nails"),
-h("p", { className: "text-moon-cream/80" }, "Especialista: " + (app.specialist?.fullName || "Asignada") + " · $" + Number(app.finalPrice).toLocaleString("es-CO") + (app.promoName ? " (" + app.promoName + ")" : ""))
+h("p", { className: "text-moon-cream/80" }, "Estilista: " + (app.specialist?.fullName || "Asignada") + " · $" + Number(app.finalPrice).toLocaleString("es-CO") + (app.promoName ? " (" + app.promoName + ")" : ""))
 )
 ),
 h(

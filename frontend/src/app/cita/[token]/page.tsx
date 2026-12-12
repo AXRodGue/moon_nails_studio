@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useState, Suspense } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -31,7 +31,7 @@ function ManageAppointmentContent() {
           <div className="mt-5 flex items-center gap-4">
             <img src="https://unsplash.com" alt="Sofia Vargas" className="h-16 w-16 rounded-full border-2 border-moon-gold object-cover" />
             <div>
-              <span className="text-[11px] text-moon-cream/65 uppercase">Tu Especialista</span>
+              <span className="text-[11px] text-moon-cream/65 uppercase">Tu Estilista</span>
               <h2 className="font-serif text-xl text-moon-goldLight">Sofia Vargas</h2>
               <span className="text-xs text-moon-gold">★ 4.9 Estrellas</span>
             </div>

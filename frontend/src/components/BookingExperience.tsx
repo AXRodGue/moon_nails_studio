@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useState, useEffect } from "react";
 
 const h = React.createElement;
@@ -89,7 +89,7 @@ export function BookingExperience({ clientId, onBooked }: { clientId?: string; o
 
   const handleConfirm = async () => {
     if (!selectedSlot || !selectedSpecialist || !selectedService || !clientId) {
-      setFeedback({ type: "err", text: "Selecciona una especialista y un horario disponible." });
+      setFeedback({ type: "err", text: "Selecciona una estilista y un horario disponible." });
       return;
     }
     setLoading(true);
@@ -159,7 +159,7 @@ export function BookingExperience({ clientId, onBooked }: { clientId?: string; o
       h(
         "section",
         { className: "rounded-2xl border border-moon-gold/35 bg-moon-card p-5" },
-        h("h3", { className: "font-serif text-xl text-moon-goldLight" }, "2. Elige tu Especialista"),
+        h("h3", { className: "font-serif text-xl text-moon-goldLight" }, "2. Elige tu Estilista"),
         specialists.length === 0
           ? h("p", { className: "mt-2 text-xs text-moon-cream/75" }, "Aún no hay estilistas activas.")
           : h(
@@ -179,7 +179,7 @@ export function BookingExperience({ clientId, onBooked }: { clientId?: string; o
                   },
                   h("img", { src: sp.avatarUrl || "/moon-logo-hero.png", alt: sp.fullName, className: "h-16 w-16 rounded-full border-2 border-moon-goldLight object-cover shadow" }),
                   h("span", { className: "mt-2 text-xs font-semibold text-moon-cream" }, sp.fullName),
-                  h("span", { className: "mt-0.5 text-[11px] text-moon-goldLight" }, "★ Especialista")
+                  h("span", { className: "mt-0.5 text-[11px] text-moon-goldLight" }, "★ Estilista")
                 )
               )
             )
@@ -241,7 +241,7 @@ h(
 "div",
 { className: "space-y-2 border-y border-moon-gold/25 py-3 text-xs" },
 h("p", null, h("strong", null, "Servicio: "), selectedService?.name || "Cargando..."),
-h("p", null, h("strong", null, "Especialista: "), selectedSpecialist?.fullName || "Por asignar"),
+h("p", null, h("strong", null, "Estilista: "), selectedSpecialist?.fullName || "Por asignar"),
 h("p", null, h("strong", null, "Fecha y Hora: "), selectedSlot ? selectedDate + " · " + selectedSlot : "Selecciona bloque"),
 h("p", { className: "text-[11px] text-moon-goldLight" }, "* Los descuentos de promociones vigentes se validan directamente en el estudio al cobrar tu atención.")
 ),
