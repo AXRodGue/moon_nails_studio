@@ -1,4 +1,4 @@
-﻿import { Injectable, BadRequestException, UnauthorizedException, NotFoundException } from '@nestjs/common';
+import { Injectable, BadRequestException, UnauthorizedException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import * as crypto from 'crypto';
 
@@ -148,6 +148,26 @@ export class AuthService {
       note || 'Actualización de bloques de descanso: ' + breakHours.join(', '),
     );
     return user;
+  }
+
+  async createUserByAdmin(body: any) {
+    const validRole = body.role === 'SPECIALIST' || body.role === 'ADMIN' ? body.role : 'CLIENT';
+    const created = await this.register({
+      ...body,
+      role: validRole,
+    });
+    const userId = created?.user?.id || created?.id;
+    if (userId) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          role: validRole,
+          commissionPct: validRole === 'SPECIALIST' ? Number(body.commissionPct ?? 50) : 0,
+          ...(body.avatarUrl ? { avatarUrl: body.avatarUrl } : {}),
+        },
+      });
+    }
+    return { ...created, role: validRole };
   }
 
   async register(data: { fullName: string; email: string; phone: string; birthDate?: string; password: string }) {

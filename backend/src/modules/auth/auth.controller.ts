@@ -1,4 +1,4 @@
-﻿import { Controller, Get, Post, Patch, Param, Query, Body } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Param, Query, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
 
 @Controller('auth')
@@ -23,6 +23,11 @@ export class AuthController {
   @Patch('users/:id/breaks')
   updateBreaks(@Param('id') id: string, @Body() body: { breakHours: string[]; note?: string }) {
     return this.authService.updateSpecialistBreaks(id, body.breakHours, body.note);
+  }
+
+  @Post('users')
+  createUserByAdmin(@Body() body: any) {
+    return this.authService.createUserByAdmin(body);
   }
 
   @Post('register')

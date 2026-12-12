@@ -151,7 +151,7 @@ export function AdminDashboard({
       return;
     }
     try {
-      const res = await fetch(API_URL + "/auth/register", {
+      const res = await fetch(API_URL + "/auth/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
