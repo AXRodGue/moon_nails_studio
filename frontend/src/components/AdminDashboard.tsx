@@ -77,7 +77,7 @@ export function AdminDashboard({
   const [newEmail, setNewEmail] = useState("");
   const [newPhone, setNewPhone] = useState("");
   const [newPass, setNewPass] = useState("Moon2026*");
-  const [newRole, setNewRole] = useState<"SPECIALIST" | "CLIENT">("SPECIALIST");
+  const [newRole, setNewRole] = useState<"SPECIALIST" | "CLIENT" | "ADMIN">("SPECIALIST");
   const [newComm, setNewComm] = useState("50");
   const [newAvatar, setNewAvatar] = useState<string | null>(null);
 
@@ -489,9 +489,9 @@ h(
 { className: "grid grid-cols-3 gap-3" },
 h(
 "select",
-{ value: newRole, onChange: (e: InputChange) => setNewRole(e.target.value as "SPECIALIST" | "CLIENT"), className: "rounded-xl border border-moon-gold/40 bg-moon-bg px-3 py-2.5 text-moon-cream" },
+{ value: newRole, onChange: (e: InputChange) => setNewRole(e.target.value as "SPECIALIST" | "CLIENT" | "ADMIN"), className: "rounded-xl border border-moon-gold/40 bg-moon-bg px-3 py-2.5 text-moon-cream" },
 h("option", { value: "SPECIALIST" }, "Estilista"),
-h("option", { value: "CLIENT" }, "Clienta")
+h("option", { value: "CLIENT" }, "Clienta"),`r`n            h("option", { value: "ADMIN" }, "Administrador")
 ),
 h("input", { type: "text", placeholder: "Contraseña", value: newPass, onChange: (e: InputChange) => setNewPass(e.target.value), className: "rounded-xl border border-moon-gold/40 bg-moon-bg px-3 py-2.5 text-moon-cream" }),
 newRole === "SPECIALIST"
