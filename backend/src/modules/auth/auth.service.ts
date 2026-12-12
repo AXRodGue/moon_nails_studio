@@ -150,22 +150,38 @@ export class AuthService {
     return user;
   }
 
-  async createUserByAdmin(body: any) {
+  async createUserByAdmin(body: {
+    fullName: string;
+    email: string;
+    phone?: string | null;
+    password: string;
+    role?: 'CLIENT' | 'SPECIALIST' | 'ADMIN';
+    commissionPct?: number;
+    avatarUrl?: string | null;
+  }) {
     const validRole = body.role === 'SPECIALIST' || body.role === 'ADMIN' ? body.role : 'CLIENT';
     const created = await this.register({
-      ...body,
-      role: validRole,
+      fullName: body.fullName,
+      email: body.email,
+      phone: body.phone || '',
+      password: body.password || 'Moon2026*',
     });
-    const userId = created?.user?.id || created?.id;
-    if (userId) {
+    if (created?.id) {
       await this.prisma.user.update({
-        where: { id: userId },
+        where: { id: created.id },
         data: {
           role: validRole,
           commissionPct: validRole === 'SPECIALIST' ? Number(body.commissionPct ?? 50) : 0,
           ...(body.avatarUrl ? { avatarUrl: body.avatarUrl } : {}),
         },
       });
+      await this.logAudit(
+        'Administradora',
+        'ADMIN',
+        'CREACION_USUARIO',
+        body.fullName,
+        'Usuario creado desde administración con rol ' + validRole,
+      );
     }
     return { ...created, role: validRole };
   }
@@ -181,7 +197,7 @@ export class AuthService {
       data: {
         fullName: data.fullName.trim(),
         email: emailClean,
-        phone: data.phone.trim(),
+        phone: data.phone ? data.phone.trim() : null,
         birthDate: data.birthDate ? new Date(data.birthDate) : null,
         passwordHash: this.hashPassword(data.password),
         role: 'CLIENT',
