@@ -476,7 +476,7 @@ h("input", { type: "email", placeholder: "Correo electrónico ", value: newEmail
 h("input", {
 type: "tel",
 inputMode: "numeric",
-pattern: "[0-9]",
+pattern:"[0-9]{7,15}",
 maxLength: 15,
 placeholder: "Celular (solo números)",
 value: newPhone,
